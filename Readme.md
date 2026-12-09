@@ -25,38 +25,49 @@ flowchart LR
 
 ```
 .
-├── submission/
-│   ├── inventory_simulator/      # the package
-│   │   ├── cli.py, workflow.py   # commands and orchestration
-│   │   ├── config.py             # TOML configuration
-│   │   ├── validation.py         # input checks
-│   │   ├── database.py           # SQLite schema and import
-│   │   ├── reporting.py          # SQL summaries
-│   │   ├── simulation.py         # NumPy demand simulation
-│   │   ├── policies.py           # replenishment policies
-│   │   └── money.py              # exact money arithmetic
-│   ├── tests/                    # unit and workflow tests
+├── Readme.md                      # this page
+├── Submission/                    # the project (run every command from here)
+│   ├── Readme.md                  # code guide: every file explained, with diagrams
+│   ├── requirements.txt
+│   ├── inventory_simulator/       # the package
+│   │   ├── cli.py, workflow.py    # commands and orchestration
+│   │   ├── config.py              # TOML configuration
+│   │   ├── validation.py          # input checks
+│   │   ├── database.py            # SQLite schema and import
+│   │   ├── reporting.py           # SQL summaries
+│   │   ├── simulation.py          # NumPy demand simulation
+│   │   ├── policies.py            # replenishment policies
+│   │   └── money.py               # exact money arithmetic
+│   ├── tests/                     # unit and workflow tests
 │   ├── inventory_student_sample_files/   # sample data, configs, expected results
-│   ├── README.md                 # code guide: every file explained, with diagrams
-│   ├── README2.md                # install, commands, file formats
-│   ├── DESIGN_NOTE.md
-│   ├── NOTE_ORALE.md             # oral-exam notes (Italian)
-│   ├── sales_trends.ipynb        # 90-day sales history + simulated demand
-│   ├── pnl_simulazioni.ipynb     # cumulative operating result of the 4 scenarios
-│   ├── estensione_storage.ipynb  # storage extension step by step, 100-seed check
-│   └── Inventory_Profitability_Simulator Group 15.pdf   # 5-minute presentation
-└── team_materials/               # assignment, 10-minute presentation, rehearsal notes
+│   ├── Docs/
+│   │   ├── Installation_And_Usage.md     # install, commands, file formats
+│   │   ├── Design_Note.md                # design choices, limits, contributions
+│   │   ├── Note_Orale.md                 # oral-exam notes (Italian)
+│   │   └── Presentation_Group_15.pdf     # 5-minute presentation as submitted
+│   └── Notebooks/
+│       ├── 1_Trend_Vendite.ipynb         # 90-day sales history + simulated demand
+│       ├── 2_Pnl_Simulazioni.ipynb       # cumulative operating result of the 4 scenarios
+│       └── 3_Estensione_Storage.ipynb    # storage extension step by step, 100-seed check
+└── Team_Materials/
+    ├── Readme.md
+    ├── Project_Specifications.pdf        # the assignment
+    ├── Slides_5_Min.pdf, Script_5_Min.md         # 5-minute presentation and demo script
+    └── Slides_10_Min.pdf/.pptx, Script_10_Min.md # 10-minute presentation and speaker script
 ```
+
+Python code, tests and the sample files keep lowercase names: Python imports and test discovery
+need them, and the sample file names are fixed by the assignment and the configuration files.
 
 ## Branches
 
 - [`submitted`](https://github.com/tommasomarrucci/Adcvanced-Python/tree/submitted): the project exactly as it was handed in (identical to the submitted zip).
-- `main`: the same project plus study material added afterwards: the code guide, analysis notebooks and oral-exam notes. The application code is unchanged.
+- `main`: the same project plus study material added afterwards (the code guide, analysis notebooks and oral-exam notes), with the folders and documents renamed for clarity. The application code is unchanged.
 
 ## Quick start
 
 ```sh
-cd submission
+cd Submission
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt
 
@@ -76,11 +87,11 @@ configuration and seed the numbers are identical on every run. Use `config/core.
 comparison without the storage limit.
 
 Requirements: Python 3.11+ (uses `tomllib`), NumPy ≥ 1.26 and < 3.
-Full details: [submission/README2.md](submission/README2.md) · how the code works, file by file: [submission/README.md](submission/README.md) · design choices: [DESIGN_NOTE.md](submission/DESIGN_NOTE.md).
+Full details: [Installation_And_Usage.md](Submission/Docs/Installation_And_Usage.md) · how the code works, file by file: [Submission/Readme.md](Submission/Readme.md) · design choices: [Design_Note.md](Submission/Docs/Design_Note.md).
 
 ## Windows demo
 
-From `submission/`, in PowerShell:
+From `Submission/`, in PowerShell:
 
 ```powershell
 $DEMO_DIR = Join-Path $env:TEMP ([guid]::NewGuid().ToString())

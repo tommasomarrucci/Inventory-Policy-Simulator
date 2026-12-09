@@ -9,7 +9,7 @@ compare two rules for sharing the free space between product orders.
 
 ## Presentation
 
-The [five-minute group presentation](Inventory_Profitability_Simulator%20Group%2015.pdf) accompanies this submission.
+The [five-minute group presentation](Presentation_Group_15.pdf) accompanies this submission.
 
 ## Requirements
 
@@ -18,6 +18,7 @@ The [five-minute group presentation](Inventory_Profitability_Simulator%20Group%2
   Use the same Python and NumPy versions to reproduce the demo exactly.
 
 ```sh
+cd Submission
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -25,7 +26,7 @@ python -m pip install -r requirements.txt
 
 ## Reproducing the submitted results
 
-Run from this folder, which contains this README. The configuration file decides every
+Run every command from the `Submission/` folder, the parent of this `Docs/` folder. The configuration file decides every
 path and parameter. Relative paths inside it are resolved from the folder the TOML file is in.
 
 ```sh

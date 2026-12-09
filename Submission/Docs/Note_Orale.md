@@ -13,7 +13,7 @@ La matita P003 (margine €0,40, 9,5/giorno) finisce ultima. Risultato:
 - order up to + margine: 171 unità perse, di cui 115 di P003;
 - order up to + ID: 15 unità perse.
 
-Abbiamo provato due regole nuove in `estensione_storage.ipynb` (sezione 7), sulla media di
+Abbiamo provato due regole nuove in [`3_Estensione_Storage.ipynb`](../Notebooks/3_Estensione_Storage.ipynb) (sezione 7), sulla media di
 100 seed (0-99):
 
 | regola | fixed quantity | order up to |

@@ -2,7 +2,7 @@
 
 Questa pagina spiega **tutto il codice, file per file**, con schemi che GitHub disegna da solo.
 Per installare il programma, lanciare i comandi e riprodurre i risultati consegnati c'è
-[**README2.md**](README2.md); le scelte di progetto sono in [DESIGN_NOTE.md](DESIGN_NOTE.md).
+[**Installation_And_Usage.md**](Docs/Installation_And_Usage.md); le scelte di progetto sono in [Design_Note.md](Docs/Design_Note.md).
 
 > **In una frase:** il programma legge il catalogo e 90 giorni di vendite di un negozio, li controlla,
 > li salva in SQLite, simula 60 giorni di domanda futura con NumPy e confronta due politiche di
@@ -29,7 +29,7 @@ Per installare il programma, lanciare i comandi e riprodurre i risultati consegn
 ## 1. Mappa delle cartelle
 
 ```text
-submission/
+Submission/
 ├── inventory_simulator/          il programma (un pacchetto Python)
 │   ├── __main__.py               permette "python -m inventory_simulator"
 │   ├── __init__.py               versione del pacchetto
@@ -50,11 +50,14 @@ submission/
 │   ├── checks/                   valori storici attesi forniti dal professore
 │   ├── results/storage/          gli output consegnati
 │   └── working/                  il database SQLite (creato dal programma, non in git)
-├── README.md                     questa guida
-├── README2.md                    installazione, comandi, formati dei file
-├── DESIGN_NOTE.md                architettura, scelte, limiti, contributi, uso dell'AI
-├── NOTE_ORALE.md                 appunti per l'orale
-└── *.ipynb                       3 notebook di analisi (sezione 12)
+├── Docs/
+│   ├── Installation_And_Usage.md installazione, comandi, formati dei file
+│   ├── Design_Note.md            architettura, scelte, limiti, contributi, uso dell'AI
+│   ├── Note_Orale.md             appunti per l'orale
+│   └── Presentation_Group_15.pdf la presentazione da 5 minuti consegnata
+├── Notebooks/                    3 notebook di analisi, numerati nell'ordine di lettura (sezione 12)
+├── Readme.md                     questa guida
+└── requirements.txt              NumPy, l'unica dipendenza esterna
 ```
 
 ## 2. Architettura: chi chiama chi
@@ -467,15 +470,16 @@ Gli helper comuni (file temporanei, configurazioni di prova, `must_raise`) sono 
 
 ## 12. Notebook e note per l'orale
 
-Si aprono dalla cartella `submission/` e richiedono anche matplotlib (`pip install matplotlib jupyter`).
+Sono nella cartella `Notebooks/` e si possono aprire da lì o da `Submission/`: la prima cella
+si sposta da sola nella cartella del progetto. Richiedono anche matplotlib (`pip install matplotlib jupyter`).
 Non fanno parte del programma e non modificano database né risultati.
 
 | File | Cosa mostra |
 |---|---|
-| [sales_trends.ipynb](sales_trends.ipynb) | Le vendite dei 90 giorni prodotto per prodotto, con media mobile e tendenza, e in rosso la domanda simulata consegnata per i 60 giorni dopo. |
-| [pnl_simulazioni.ipynb](pnl_simulazioni.ipynb) | Il risultato operativo cumulato giorno per giorno nei 4 scenari e i giorni in cui si perdono vendite. |
-| [estensione_storage.ipynb](estensione_storage.ipynb) | L'estensione B passo per passo con il codice vero: allocazione a mano, giorno 1, effetto della capacità, verifica su 100 seed, regole alternative. |
-| [NOTE_ORALE.md](NOTE_ORALE.md) | Miglioramenti possibili e perché il limite di 300 aumenta il risultato. |
+| [1_Trend_Vendite.ipynb](Notebooks/1_Trend_Vendite.ipynb) | Le vendite dei 90 giorni prodotto per prodotto, con media mobile e tendenza, e in rosso la domanda simulata consegnata per i 60 giorni dopo. |
+| [2_Pnl_Simulazioni.ipynb](Notebooks/2_Pnl_Simulazioni.ipynb) | Il risultato operativo cumulato giorno per giorno nei 4 scenari e i giorni in cui si perdono vendite. |
+| [3_Estensione_Storage.ipynb](Notebooks/3_Estensione_Storage.ipynb) | L'estensione B passo per passo con il codice vero: allocazione a mano, giorno 1, effetto della capacità, verifica su 100 seed, regole alternative. |
+| [Note_Orale.md](Docs/Note_Orale.md) | Miglioramenti possibili e perché il limite di 300 aumenta il risultato. |
 
 ## 13. Ordine di lettura consigliato
 
@@ -487,4 +491,4 @@ flowchart LR
 Si parte dai pezzi piccoli e senza dipendenze, si arriva al cuore numerico, poi a come ci
 arrivano i dati e a come escono. Per ogni file conviene leggere anche il test corrispondente:
 mostra con esempi concreti cosa ci si aspetta da ogni funzione. Per vederlo funzionare dal vivo,
-segui la demo in [README2.md](README2.md).
+segui la demo in [Installation_And_Usage.md](Docs/Installation_And_Usage.md).

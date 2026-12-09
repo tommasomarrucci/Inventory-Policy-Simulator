@@ -1,10 +1,10 @@
 .venv/
 __pycache__/
 *.py[cod]
-/submission/inventory_student_sample_files/working/
+/Submission/inventory_student_sample_files/working/
 .DS_Store
-/team_materials/Slides/
-/team_materials/local/
+/Team_Materials/Slides/
+/Team_Materials/local/
 
 # The submitted archive is kept locally; its contents are the submitted branch.
 /submission.zip
