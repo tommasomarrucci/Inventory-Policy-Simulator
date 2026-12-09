@@ -5,3 +5,6 @@ __pycache__/
 .DS_Store
 /team_materials/Slides/
 /team_materials/local/
+
+# The submitted archive is kept locally; its contents are the submitted branch.
+/submission.zip

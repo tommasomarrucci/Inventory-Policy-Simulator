@@ -37,10 +37,21 @@ flowchart LR
 │   │   └── money.py              # exact money arithmetic
 │   ├── tests/                    # unit and workflow tests
 │   ├── inventory_student_sample_files/   # sample data, configs, expected results
+│   ├── README.md                 # code guide: every file explained, with diagrams
+│   ├── README2.md                # install, commands, file formats
 │   ├── DESIGN_NOTE.md
+│   ├── NOTE_ORALE.md             # oral-exam notes (Italian)
+│   ├── sales_trends.ipynb        # 90-day sales history + simulated demand
+│   ├── pnl_simulazioni.ipynb     # cumulative operating result of the 4 scenarios
+│   ├── estensione_storage.ipynb  # storage extension step by step, 100-seed check
 │   └── Inventory_Profitability_Simulator Group 15.pdf   # 5-minute presentation
 └── team_materials/               # assignment, 10-minute presentation, rehearsal notes
 ```
+
+## Branches
+
+- [`submitted`](https://github.com/tommasomarrucci/Adcvanced-Python/tree/submitted): the project exactly as it was handed in (identical to the submitted zip).
+- `main`: the same project plus study material added afterwards: the code guide, analysis notebooks and oral-exam notes. The application code is unchanged.
 
 ## Quick start
 
@@ -65,7 +76,7 @@ configuration and seed the numbers are identical on every run. Use `config/core.
 comparison without the storage limit.
 
 Requirements: Python 3.11+ (uses `tomllib`), NumPy ≥ 1.26 and < 3.
-Full details: [submission/README.md](submission/README.md) · design choices: [DESIGN_NOTE.md](submission/DESIGN_NOTE.md).
+Full details: [submission/README2.md](submission/README2.md) · how the code works, file by file: [submission/README.md](submission/README.md) · design choices: [DESIGN_NOTE.md](submission/DESIGN_NOTE.md).
 
 ## Windows demo
 
