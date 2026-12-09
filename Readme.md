@@ -8,6 +8,7 @@ future demand with NumPy and compares two replenishment policies under a **share
 ## How it works
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "class": {"htmlLabels": false}} }%%
 flowchart LR
     CFG["config/*.toml<br/>paths · seed · policies"] --> CLI
     CSV["data/products.csv<br/>data/historical_sales.csv"] --> VAL["validation.py<br/>schema, duplicates,<br/>missing days, negatives"]
@@ -61,7 +62,7 @@ need them, and the sample file names are fixed by the assignment and the configu
 
 ## Branches
 
-- [`submitted`](https://github.com/tommasomarrucci/Adcvanced-Python/tree/submitted): the project exactly as it was handed in (identical to the submitted zip).
+- [`submitted`](https://github.com/tommasomarrucci/Inventory-Policy-Simulator/tree/submitted): the project exactly as it was handed in (identical to the submitted zip).
 - `main`: the same project plus study material added afterwards (the code guide, analysis notebooks and oral-exam notes), with the folders and documents renamed for clarity. The application code is unchanged.
 
 ## Quick start

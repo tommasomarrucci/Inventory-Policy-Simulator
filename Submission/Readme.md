@@ -68,6 +68,7 @@ Solo `cli.py` sa che esiste una riga di comando; solo `database.py` scrive SQL;
 con dati scritti a mano.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "class": {"htmlLabels": false}} }%%
 flowchart TD
     main["__main__.py"] --> cli["cli.py<br/>riga di comando"]
     cli --> workflow["workflow.py<br/>i passi di ogni comando"]
@@ -95,6 +96,7 @@ il calcolo puro.
 I dati scorrono **in una sola direzione**:
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "class": {"htmlLabels": false}} }%%
 flowchart LR
     toml[/"storage.toml"/] --> C[config] --> S[(Settings)]
     csv[/"products.csv<br/>historical_sales.csv"/] --> V[validation] --> R["ProductRecord<br/>SaleRecord"]
@@ -319,6 +321,7 @@ erDiagram
 ## 6. Le classi
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "class": {"htmlLabels": false}} }%%
 classDiagram
     class ReplenishmentPolicy {
         +name = "base"
@@ -376,6 +379,7 @@ perché lo stock di oggi dipende dagli ordini di ieri, ma **ogni passo tratta gl
 con un'operazione NumPy.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "class": {"htmlLabels": false}} }%%
 flowchart TD
     A["Mattina: stock = stock + ordini di ieri<br/>stock_start[day]"] --> B["Vendite = min(domanda, stock)<br/>np.minimum(demand[day], stock)"]
     B --> C["Il resto della domanda è perso per sempre<br/>lost_sales = demand - units_sold"]
@@ -399,6 +403,7 @@ P006 (38); con la regola per margine P008 (40) e P006 (38).
 ## 8. Errori e codici di uscita
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "class": {"htmlLabels": false}} }%%
 flowchart TD
     S["main(argv)"] --> P{"Argomenti comprensibili?"}
     P -- no: UsageError --> E2a["stampa l'uso<br/>exit 2"]
@@ -421,6 +426,7 @@ All'orale può capitare: *"segui un record dall'input all'output"*. Ecco P001 (N
 giorno 1 dello scenario `fixed_quantity / product_id_ascending`.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "class": {"htmlLabels": false}} }%%
 flowchart LR
     A["products.csv<br/>P001,Notebook,Stationery,1.20,2.50,40"] -->|"validate_products<br/>to_cents"| B["ProductRecord<br/>cost 120, price 250, stock 40"]
     B -->|import_records| C[("products")]
@@ -484,6 +490,7 @@ Non fanno parte del programma e non modificano database né risultati.
 ## 13. Ordine di lettura consigliato
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "class": {"htmlLabels": false}} }%%
 flowchart LR
     m["1. money.py<br/>(43 righe)"] --> p["2. policies.py<br/>(79)"] --> s["3. simulation.py<br/>(200)"] --> c["4. config.py<br/>(249)"] --> v["5. validation.py<br/>(237)"] --> d["6. database.py<br/>(413)"] --> w["7. workflow.py<br/>(163)"] --> r["8. reporting.py<br/>(223)"] --> l["9. cli.py<br/>(213)"]
 ```
