@@ -1,0 +1,10 @@
+flowchart TD
+    A["products.csv<br/>P001,Notebook,Stationery,1.20,2.50,40"] -->|"validate_products<br/>to_cents"| B["ProductRecord<br/>cost 120, price 250, stock 40"]
+    B -->|import_records| C[("products")]
+    H["historical_sales.csv<br/>90 righe di P001"] -->|import_records| D[("historical_sales")]
+    C & D -->|"AVG(units_sold)"| E["media 8.1444"]
+    E -->|"generate_demand, seed 2026"| F["domanda giorno 1 = 9"]
+    F -->|simulate| G["stock 40, venduti 9<br/>sera 31, ordine 0 (31 >= 20)"]
+    G -->|SimulationResult| I["ricavi 9 x 250 = 2250<br/>costo 9 x 120 = 1080<br/>giacenza 31 x 2 = 62<br/>risultato 1108 cent"]
+    I -->|save_run| J[("daily_results")]
+    J -->|"daily_results + to_output_row"| K["daily_simulation.csv<br/>...,40,9,9,0,31,0,22.50,10.80,11.70,0.62,0.00,11.08"]

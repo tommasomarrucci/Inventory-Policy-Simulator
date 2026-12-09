@@ -1,0 +1,11 @@
+flowchart TD
+    CFG["config/*.toml<br/>paths · seed · policies"] --> CLI
+    CSV["data/products.csv<br/>data/historical_sales.csv"] --> VAL["validation.py<br/>schema, duplicates,<br/>missing days, negatives"]
+    CLI["cli.py / workflow.py"] --> VAL
+    VAL -->|valid| DB[("SQLite<br/>database.py")]
+    VAL -->|invalid| REP1["validation_report.txt"]
+    DB --> SUM["reporting.py<br/>SQL summaries, best sellers"]
+    DB --> SIM["simulation.py<br/>NumPy demand, 60 days"]
+    POL["policies.py<br/>replenishment rules +<br/>storage sharing"] --> SIM
+    SIM --> OUT["results/<br/>daily_simulation.csv<br/>policy_comparison.csv<br/>product_comparison.csv<br/>report.txt"]
+    SUM --> OUT

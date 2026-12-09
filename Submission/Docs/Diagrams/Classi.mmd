@@ -1,0 +1,45 @@
+classDiagram
+    class ReplenishmentPolicy {
+        +name = "base"
+        +threshold: int
+        +needs_order(stock) bool array
+        +order_quantities(stock)* int array
+        +parameters() dict
+    }
+    class FixedQuantityPolicy {
+        +name = "fixed_quantity"
+        +quantity: int
+        +order_quantities(stock)
+    }
+    class OrderUpToPolicy {
+        +name = "order_up_to"
+        +target: int
+        +order_quantities(stock)
+    }
+    class Catalogue {
+        +product_ids: list
+        +price_cents: array
+        +cost_cents: array
+        +initial_stock: array
+        +mean_demand: array
+        +unit_margins() array
+    }
+    class SimulationResult {
+        +demand, stock_start, units_sold
+        +stock_end, orders, lost_sales
+        +revenue_cents, cogs_cents
+        +holding_cost_cents, ordering_cost_cents
+        +total_operating_result_cents() int
+    }
+    class ConfigError
+    class ValueError
+    class InvalidInputError {
+        +problems: list
+        +report_path: Path
+    }
+
+    ReplenishmentPolicy <|-- FixedQuantityPolicy
+    ReplenishmentPolicy <|-- OrderUpToPolicy
+    ValueError <|-- ConfigError
+    Exception <|-- InvalidInputError
+    SimulationResult ..> Catalogue : usa prezzi e costi

@@ -1,0 +1,9 @@
+flowchart TD
+    toml[/"storage.toml"/] --> C[config] --> S[(Settings)]
+    csv[/"products.csv<br/>historical_sales.csv"/] --> V[validation] --> R["ProductRecord<br/>SaleRecord"]
+    R --> DB[("SQLite")]
+    DB --> CAT["Catalogue<br/>+ medie storiche"]
+    CAT --> D["domanda 60 x 8<br/>(Poisson, seed)"]
+    D --> SIM["simulate()<br/>x 4 scenari"]
+    SIM --> DB
+    DB --> OUT[/"CSV + report.txt"/]

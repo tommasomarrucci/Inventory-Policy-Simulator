@@ -7,20 +7,7 @@ future demand with NumPy and compares two replenishment policies under a **share
 
 ## How it works
 
-```mermaid
-%%{init: {"flowchart": {"htmlLabels": false}, "class": {"htmlLabels": false}} }%%
-flowchart LR
-    CFG["config/*.toml<br/>paths · seed · policies"] --> CLI
-    CSV["data/products.csv<br/>data/historical_sales.csv"] --> VAL["validation.py<br/>schema, duplicates,<br/>missing days, negatives"]
-    CLI["cli.py / workflow.py"] --> VAL
-    VAL -->|valid| DB[("SQLite<br/>database.py")]
-    VAL -->|invalid| REP1["validation_report.txt"]
-    DB --> SUM["reporting.py<br/>SQL summaries, best sellers"]
-    DB --> SIM["simulation.py<br/>NumPy demand, 60 days"]
-    POL["policies.py<br/>replenishment rules +<br/>storage sharing"] --> SIM
-    SIM --> OUT["results/<br/>daily_simulation.csv<br/>policy_comparison.csv<br/>product_comparison.csv<br/>report.txt"]
-    SUM --> OUT
-```
+<p align="center"><img src="Submission/Docs/Diagrams/How_It_Works.png" alt="How the program works" width="672"></p>
 
 ## Repository structure
 
@@ -45,7 +32,8 @@ flowchart LR
 │   │   ├── Installation_And_Usage.md     # install, commands, file formats
 │   │   ├── Design_Note.md                # design choices, limits, contributions
 │   │   ├── Note_Orale.md                 # oral-exam notes (Italian)
-│   │   └── Presentation_Group_15.pdf     # 5-minute presentation as submitted
+│   │   ├── Presentation_Group_15.pdf     # 5-minute presentation as submitted
+│   │   └── Diagrams/                     # the diagrams (PNG + Mermaid source)
 │   └── Notebooks/
 │       ├── 1_Trend_Vendite.ipynb         # 90-day sales history + simulated demand
 │       ├── 2_Pnl_Simulazioni.ipynb       # cumulative operating result of the 4 scenarios

@@ -1,6 +1,6 @@
 # Inventory and Profitability Simulator: guida al codice
 
-Questa pagina spiega **tutto il codice, file per file**, con schemi che GitHub disegna da solo.
+Questa pagina spiega **tutto il codice, file per file**, con schemi (sorgenti Mermaid in [Docs/Diagrams](Docs/Diagrams)).
 Per installare il programma, lanciare i comandi e riprodurre i risultati consegnati c'è
 [**Installation_And_Usage.md**](Docs/Installation_And_Usage.md); le scelte di progetto sono in [Design_Note.md](Docs/Design_Note.md).
 
@@ -54,7 +54,8 @@ Submission/
 │   ├── Installation_And_Usage.md installazione, comandi, formati dei file
 │   ├── Design_Note.md            architettura, scelte, limiti, contributi, uso dell'AI
 │   ├── Note_Orale.md             appunti per l'orale
-│   └── Presentation_Group_15.pdf la presentazione da 5 minuti consegnata
+│   ├── Presentation_Group_15.pdf la presentazione da 5 minuti consegnata
+│   └── Diagrams/                 gli schemi di questa guida (PNG + sorgente Mermaid .mmd)
 ├── Notebooks/                    3 notebook di analisi, numerati nell'ordine di lettura (sezione 12)
 ├── Readme.md                     questa guida
 └── requirements.txt              NumPy, l'unica dipendenza esterna
@@ -67,85 +68,20 @@ Solo `cli.py` sa che esiste una riga di comando; solo `database.py` scrive SQL;
 `simulation.py` e `policies.py` non leggono file né database, per questo si possono testare
 con dati scritti a mano.
 
-```mermaid
-%%{init: {"flowchart": {"htmlLabels": false}, "class": {"htmlLabels": false}} }%%
-flowchart TD
-    main["__main__.py"] --> cli["cli.py<br/>riga di comando"]
-    cli --> workflow["workflow.py<br/>i passi di ogni comando"]
-    cli --> config["config.py<br/>TOML -> Settings"]
-    cli --> database
-    workflow --> validation["validation.py<br/>CSV -> record + problemi"]
-    workflow --> database["database.py<br/>SQLite e query"]
-    workflow --> simulation["simulation.py<br/>domanda e motore NumPy"]
-    workflow --> reporting["reporting.py<br/>CSV e report di testo"]
-    config --> policies["policies.py<br/>politiche di riordino"]
-    simulation --> policies
-    config --> money["money.py<br/>euro <-> centesimi"]
-    validation --> money
-    reporting --> money
-
-    classDef io fill:#e8f1fc,stroke:#257de0,color:#191919
-    classDef core fill:#fdeee6,stroke:#f47230,color:#191919
-    class cli,workflow,reporting,database,validation,config io
-    class simulation,policies,money core
-```
+<p align="center"><img src="Docs/Diagrams/Architettura_Moduli.png" alt="Architettura: chi importa chi" width="1145"></p>
 
 In blu le parti che parlano con il mondo esterno (terminale, file, database), in arancione
 il calcolo puro.
 
 I dati scorrono **in una sola direzione**:
 
-```mermaid
-%%{init: {"flowchart": {"htmlLabels": false}, "class": {"htmlLabels": false}} }%%
-flowchart LR
-    toml[/"storage.toml"/] --> C[config] --> S[(Settings)]
-    csv[/"products.csv<br/>historical_sales.csv"/] --> V[validation] --> R["ProductRecord<br/>SaleRecord"]
-    R --> DB[("SQLite")]
-    DB --> CAT["Catalogue<br/>+ medie storiche"]
-    CAT --> D["domanda 60 x 8<br/>(Poisson, seed)"]
-    D --> SIM["simulate()<br/>x 4 scenari"]
-    SIM --> DB
-    DB --> OUT[/"CSV + report.txt"/]
-```
+<p align="center"><img src="Docs/Diagrams/Flusso_Dati.png" alt="Flusso dei dati" width="472"></p>
 
 ## 3. Cosa succede quando lanci `run`
 
 `python -m inventory_simulator --config inventory_student_sample_files/config/storage.toml run`
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor U as Utente
-    participant CLI as cli.main
-    participant CFG as config.load_config
-    participant WF as workflow
-    participant VAL as validation
-    participant DB as database (SQLite)
-    participant SIM as simulation
-    participant REP as reporting
-
-    U->>CLI: parole della riga di comando
-    CLI->>CLI: parse_arguments -> {"config", "command": "run"}
-    CLI->>CFG: load_config(percorso)
-    CFG-->>CLI: Settings (percorsi assoluti, centesimi, politiche)
-    CLI->>DB: connect() crea le tabelle se mancano
-    CLI->>WF: run_comparison(connection, settings)
-    WF->>VAL: validate_inputs(products, sales, capacità)
-    VAL-->>WF: record + problemi
-    WF->>DB: find_conflicts + import_records (una transazione)
-    WF->>REP: write_validation_report
-    WF->>DB: load_catalogue_rows (media con AVG in SQL)
-    WF->>SIM: generate_demand(medie, 60, seed) una volta sola
-    loop 2 politiche x 2 regole = 4 scenari
-        WF->>SIM: simulate(catalogo, stessa domanda, politica, limite)
-        SIM-->>WF: SimulationResult (array giorni x prodotti)
-        WF->>DB: save_run (dentro una transazione unica)
-    end
-    WF->>DB: shop_results, product_results, daily_results (GROUP BY)
-    WF->>REP: write_csv x 4, build_report
-    REP-->>U: file in results/storage/
-    CLI-->>U: riepilogo stampato, exit code 0
-```
+<p align="center"><img src="Docs/Diagrams/Sequenza_Run.png" alt="Sequenza del comando run" width="2026"></p>
 
 Il punto chiave è il passo **generate_demand una volta sola**: tutti e 4 gli scenari ricevono
 **la stessa domanda**, così le differenze di risultato dipendono solo dalle decisioni di riordino
@@ -260,55 +196,7 @@ senza sapere quale classe ha davanti: la logica giornaliera è scritta una volta
 
 ## 5. Il database
 
-```mermaid
-erDiagram
-    products ||--o{ historical_sales : "ha vendute"
-    products ||--o{ daily_results : "compare in"
-    simulation_runs ||--o{ daily_results : "contiene"
-
-    products {
-        TEXT product_id PK
-        TEXT name
-        TEXT category
-        INTEGER purchase_cost_cents "CHECK > 0"
-        INTEGER selling_price_cents "CHECK > 0"
-        INTEGER initial_stock "CHECK >= 0"
-    }
-    historical_sales {
-        TEXT sale_date PK
-        TEXT product_id PK, FK
-        INTEGER units_sold "CHECK >= 0"
-    }
-    simulation_runs {
-        TEXT run_id PK
-        TEXT scenario
-        TEXT policy
-        TEXT policy_parameters
-        TEXT allocation_rule
-        INTEGER storage_capacity
-        INTEGER days
-        INTEGER seed
-        TEXT rng_method
-        TEXT numpy_version
-        TEXT effective_config
-        TEXT created_at
-    }
-    daily_results {
-        TEXT run_id PK, FK
-        INTEGER day PK
-        TEXT product_id PK, FK
-        INTEGER stock_start
-        INTEGER demand
-        INTEGER units_sold
-        INTEGER lost_sales "sold + lost = demand"
-        INTEGER stock_end "= start - sold"
-        INTEGER order_quantity
-        INTEGER revenue_cents
-        INTEGER cogs_cents
-        INTEGER holding_cost_cents
-        INTEGER ordering_cost_cents
-    }
-```
+<p align="center"><img src="Docs/Diagrams/Database.png" alt="Schema del database" width="907"></p>
 
 - La chiave primaria `(sale_date, product_id)` rende **impossibile** salvare due volte la stessa vendita.
 - I `CHECK` di `daily_results` fanno verificare a SQLite le regole del modello:
@@ -320,54 +208,7 @@ erDiagram
 
 ## 6. Le classi
 
-```mermaid
-%%{init: {"flowchart": {"htmlLabels": false}, "class": {"htmlLabels": false}} }%%
-classDiagram
-    class ReplenishmentPolicy {
-        +name = "base"
-        +threshold: int
-        +needs_order(stock) bool array
-        +order_quantities(stock)* int array
-        +parameters() dict
-    }
-    class FixedQuantityPolicy {
-        +name = "fixed_quantity"
-        +quantity: int
-        +order_quantities(stock)
-    }
-    class OrderUpToPolicy {
-        +name = "order_up_to"
-        +target: int
-        +order_quantities(stock)
-    }
-    class Catalogue {
-        +product_ids: list
-        +price_cents: array
-        +cost_cents: array
-        +initial_stock: array
-        +mean_demand: array
-        +unit_margins() array
-    }
-    class SimulationResult {
-        +demand, stock_start, units_sold
-        +stock_end, orders, lost_sales
-        +revenue_cents, cogs_cents
-        +holding_cost_cents, ordering_cost_cents
-        +total_operating_result_cents() int
-    }
-    class ConfigError
-    class ValueError
-    class InvalidInputError {
-        +problems: list
-        +report_path: Path
-    }
-
-    ReplenishmentPolicy <|-- FixedQuantityPolicy
-    ReplenishmentPolicy <|-- OrderUpToPolicy
-    ValueError <|-- ConfigError
-    Exception <|-- InvalidInputError
-    SimulationResult ..> Catalogue : usa prezzi e costi
-```
+<p align="center"><img src="Docs/Diagrams/Classi.png" alt="Diagramma delle classi" width="1297"></p>
 
 I record a forma fissa sono `namedtuple`, non classi: `Settings`, `ProductRecord`,
 `SaleRecord`, `ValidatedInput`, `StorageLimit`, `ImportSummary`, `RunSummary`.
@@ -378,20 +219,7 @@ Il ciclo è in [simulation.py#L143](inventory_simulator/simulation.py#L143). Si 
 perché lo stock di oggi dipende dagli ordini di ieri, ma **ogni passo tratta gli 8 prodotti insieme**
 con un'operazione NumPy.
 
-```mermaid
-%%{init: {"flowchart": {"htmlLabels": false}, "class": {"htmlLabels": false}} }%%
-flowchart TD
-    A["Mattina: stock = stock + ordini di ieri<br/>stock_start[day]"] --> B["Vendite = min(domanda, stock)<br/>np.minimum(demand[day], stock)"]
-    B --> C["Il resto della domanda è perso per sempre<br/>lost_sales = demand - units_sold"]
-    C --> D["Sera: stock = stock - vendite<br/>giacenza pagata su questo stock"]
-    D --> E["La politica decide gli ordini<br/>policy.order_quantities(stock)"]
-    E --> F{"Estensione storage?"}
-    F -- no --> H["Ordini confermati"]
-    F -- sì --> G["spazio libero = 300 - stock della sera<br/>allocate_capacity(ordini, spazio, priorità)"]
-    G --> H
-    H --> I["Arrivano domattina<br/>costo fisso 1 € per prodotto ordinato"]
-    I -->|giorno successivo| A
-```
+<p align="center"><img src="Docs/Diagrams/Giorno_Simulazione.png" alt="Un giorno di simulazione" width="516"></p>
 
 Con il limite, gli ordini arrivano tutti insieme la mattina dopo, prima delle vendite, quindi
 devono stare accanto allo stock della sera: per questo lo spazio libero è calcolato prima di ordinare.
@@ -402,21 +230,7 @@ P006 (38); con la regola per margine P008 (40) e P006 (38).
 
 ## 8. Errori e codici di uscita
 
-```mermaid
-%%{init: {"flowchart": {"htmlLabels": false}, "class": {"htmlLabels": false}} }%%
-flowchart TD
-    S["main(argv)"] --> P{"Argomenti comprensibili?"}
-    P -- no: UsageError --> E2a["stampa l'uso<br/>exit 2"]
-    P -- sì --> C{"TOML valido?"}
-    C -- no: ConfigError --> E2b["validation_report.txt se possibile<br/>exit 2"]
-    C -- sì --> R["connect() + comando"]
-    R --> X{"Cosa succede?"}
-    X -- tutto bene --> E0["exit 0"]
-    X -- InvalidInputError --> E1a["primi 5 problemi stampati<br/>tutti nel validation_report.txt<br/>exit 1"]
-    X -- ValueError --> E1b["exit 1"]
-    X -- "sqlite3.Error / OSError" --> E1c["exit 1"]
-    R -. sempre, anche dopo un errore .-> F["finally: connection.close()"]
-```
+<p align="center"><img src="Docs/Diagrams/Codici_Uscita.png" alt="Errori e codici di uscita" width="1118"></p>
 
 Le eccezioni catturate sono specifiche (mai un `except` generico che nasconde gli errori).
 
@@ -425,19 +239,7 @@ Le eccezioni catturate sono specifiche (mai un `except` generico che nasconde gl
 All'orale può capitare: *"segui un record dall'input all'output"*. Ecco P001 (Notebook) nel
 giorno 1 dello scenario `fixed_quantity / product_id_ascending`.
 
-```mermaid
-%%{init: {"flowchart": {"htmlLabels": false}, "class": {"htmlLabels": false}} }%%
-flowchart LR
-    A["products.csv<br/>P001,Notebook,Stationery,1.20,2.50,40"] -->|"validate_products<br/>to_cents"| B["ProductRecord<br/>cost 120, price 250, stock 40"]
-    B -->|import_records| C[("products")]
-    H["historical_sales.csv<br/>90 righe di P001"] -->|import_records| D[("historical_sales")]
-    C & D -->|"AVG(units_sold)"| E["media 8.1444"]
-    E -->|"generate_demand, seed 2026"| F["domanda giorno 1 = 9"]
-    F -->|simulate| G["stock 40, venduti 9<br/>sera 31, ordine 0 (31 >= 20)"]
-    G -->|SimulationResult| I["ricavi 9 x 250 = 2250<br/>costo 9 x 120 = 1080<br/>giacenza 31 x 2 = 62<br/>risultato 1108 cent"]
-    I -->|save_run| J[("daily_results")]
-    J -->|"daily_results + to_output_row"| K["daily_simulation.csv<br/>...,40,9,9,0,31,0,22.50,10.80,11.70,0.62,0.00,11.08"]
-```
+<p align="center"><img src="Docs/Diagrams/Traccia_Dato.png" alt="Un dato dal CSV al risultato" width="508"></p>
 
 L'ultima riga è identica alla prima riga di dati di
 [`daily_simulation.csv`](inventory_student_sample_files/results/storage/daily_simulation.csv).
@@ -489,11 +291,7 @@ Non fanno parte del programma e non modificano database né risultati.
 
 ## 13. Ordine di lettura consigliato
 
-```mermaid
-%%{init: {"flowchart": {"htmlLabels": false}, "class": {"htmlLabels": false}} }%%
-flowchart LR
-    m["1. money.py<br/>(43 righe)"] --> p["2. policies.py<br/>(79)"] --> s["3. simulation.py<br/>(200)"] --> c["4. config.py<br/>(249)"] --> v["5. validation.py<br/>(237)"] --> d["6. database.py<br/>(413)"] --> w["7. workflow.py<br/>(163)"] --> r["8. reporting.py<br/>(223)"] --> l["9. cli.py<br/>(213)"]
-```
+<p align="center"><img src="Docs/Diagrams/Ordine_Lettura.png" alt="Ordine di lettura consigliato" width="184"></p>
 
 Si parte dai pezzi piccoli e senza dipendenze, si arriva al cuore numerico, poi a come ci
 arrivano i dati e a come escono. Per ogni file conviene leggere anche il test corrispondente:

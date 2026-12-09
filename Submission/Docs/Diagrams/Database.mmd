@@ -1,0 +1,47 @@
+erDiagram
+    products ||--o{ historical_sales : "ha vendute"
+    products ||--o{ daily_results : "compare in"
+    simulation_runs ||--o{ daily_results : "contiene"
+
+    products {
+        TEXT product_id PK
+        TEXT name
+        TEXT category
+        INTEGER purchase_cost_cents "CHECK > 0"
+        INTEGER selling_price_cents "CHECK > 0"
+        INTEGER initial_stock "CHECK >= 0"
+    }
+    historical_sales {
+        TEXT sale_date PK
+        TEXT product_id PK, FK
+        INTEGER units_sold "CHECK >= 0"
+    }
+    simulation_runs {
+        TEXT run_id PK
+        TEXT scenario
+        TEXT policy
+        TEXT policy_parameters
+        TEXT allocation_rule
+        INTEGER storage_capacity
+        INTEGER days
+        INTEGER seed
+        TEXT rng_method
+        TEXT numpy_version
+        TEXT effective_config
+        TEXT created_at
+    }
+    daily_results {
+        TEXT run_id PK, FK
+        INTEGER day PK
+        TEXT product_id PK, FK
+        INTEGER stock_start
+        INTEGER demand
+        INTEGER units_sold
+        INTEGER lost_sales "sold + lost = demand"
+        INTEGER stock_end "= start - sold"
+        INTEGER order_quantity
+        INTEGER revenue_cents
+        INTEGER cogs_cents
+        INTEGER holding_cost_cents
+        INTEGER ordering_cost_cents
+    }

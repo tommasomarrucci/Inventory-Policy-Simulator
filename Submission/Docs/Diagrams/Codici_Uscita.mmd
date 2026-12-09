@@ -1,0 +1,12 @@
+flowchart TD
+    S["main(argv)"] --> P{"Argomenti comprensibili?"}
+    P -- no: UsageError --> E2a["stampa l'uso<br/>exit 2"]
+    P -- sì --> C{"TOML valido?"}
+    C -- no: ConfigError --> E2b["validation_report.txt se possibile<br/>exit 2"]
+    C -- sì --> R["connect() + comando"]
+    R --> X{"Cosa succede?"}
+    X -- tutto bene --> E0["exit 0"]
+    X -- InvalidInputError --> E1a["primi 5 problemi stampati<br/>tutti nel validation_report.txt<br/>exit 1"]
+    X -- ValueError --> E1b["exit 1"]
+    X -- "sqlite3.Error / OSError" --> E1c["exit 1"]
+    R -. sempre, anche dopo un errore .-> F["finally: connection.close()"]

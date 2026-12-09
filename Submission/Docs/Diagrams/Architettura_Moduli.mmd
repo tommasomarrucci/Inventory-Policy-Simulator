@@ -1,0 +1,19 @@
+flowchart TD
+    main["__main__.py"] --> cli["cli.py<br/>riga di comando"]
+    cli --> workflow["workflow.py<br/>i passi di ogni comando"]
+    cli --> config["config.py<br/>TOML -> Settings"]
+    cli --> database
+    workflow --> validation["validation.py<br/>CSV -> record + problemi"]
+    workflow --> database["database.py<br/>SQLite e query"]
+    workflow --> simulation["simulation.py<br/>domanda e motore NumPy"]
+    workflow --> reporting["reporting.py<br/>CSV e report di testo"]
+    config --> policies["policies.py<br/>politiche di riordino"]
+    simulation --> policies
+    config --> money["money.py<br/>euro <-> centesimi"]
+    validation --> money
+    reporting --> money
+
+    classDef io fill:#e8f1fc,stroke:#257de0,color:#191919
+    classDef core fill:#fdeee6,stroke:#f47230,color:#191919
+    class cli,workflow,reporting,database,validation,config io
+    class simulation,policies,money core

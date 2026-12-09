@@ -1,0 +1,11 @@
+flowchart TD
+    A["Mattina: stock = stock + ordini di ieri<br/>stock_start[day]"] --> B["Vendite = min(domanda, stock)<br/>np.minimum(demand[day], stock)"]
+    B --> C["Il resto della domanda è perso per sempre<br/>lost_sales = demand - units_sold"]
+    C --> D["Sera: stock = stock - vendite<br/>giacenza pagata su questo stock"]
+    D --> E["La politica decide gli ordini<br/>policy.order_quantities(stock)"]
+    E --> F{"Estensione storage?"}
+    F -- no --> H["Ordini confermati"]
+    F -- sì --> G["spazio libero = 300 - stock della sera<br/>allocate_capacity(ordini, spazio, priorità)"]
+    G --> H
+    H --> I["Arrivano domattina<br/>costo fisso 1 € per prodotto ordinato"]
+    I -->|giorno successivo| A

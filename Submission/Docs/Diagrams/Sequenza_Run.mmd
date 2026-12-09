@@ -1,0 +1,32 @@
+sequenceDiagram
+    autonumber
+    actor U as Utente
+    participant CLI as cli.main
+    participant CFG as config.load_config
+    participant WF as workflow
+    participant VAL as validation
+    participant DB as database (SQLite)
+    participant SIM as simulation
+    participant REP as reporting
+
+    U->>CLI: parole della riga di comando
+    CLI->>CLI: parse_arguments -> {"config", "command": "run"}
+    CLI->>CFG: load_config(percorso)
+    CFG-->>CLI: Settings (percorsi assoluti, centesimi, politiche)
+    CLI->>DB: connect() crea le tabelle se mancano
+    CLI->>WF: run_comparison(connection, settings)
+    WF->>VAL: validate_inputs(products, sales, capacità)
+    VAL-->>WF: record + problemi
+    WF->>DB: find_conflicts + import_records (una transazione)
+    WF->>REP: write_validation_report
+    WF->>DB: load_catalogue_rows (media con AVG in SQL)
+    WF->>SIM: generate_demand(medie, 60, seed) una volta sola
+    loop 2 politiche x 2 regole = 4 scenari
+        WF->>SIM: simulate(catalogo, stessa domanda, politica, limite)
+        SIM-->>WF: SimulationResult (array giorni x prodotti)
+        WF->>DB: save_run (dentro una transazione unica)
+    end
+    WF->>DB: shop_results, product_results, daily_results (GROUP BY)
+    WF->>REP: write_csv x 4, build_report
+    REP-->>U: file in results/storage/
+    CLI-->>U: riepilogo stampato, exit code 0
