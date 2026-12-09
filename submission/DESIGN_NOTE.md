@@ -148,18 +148,28 @@ and horizon, incompatible stored sales, and malformed CSV and TOML input.
 
 ## Contribution statement
 
-> **Pending confirmation from the group.** Record each member’s implementation
-> and the code they reviewed before submission.
+The table follows the group's division of implementation and review work.
 
 | Member | Implemented | Reviewed |
 |---|---|---|
-| PIETRO NICOLAZZI | | |
-| NICOLA RIZZUTO | | |
-| MAIA TRUBIANO | | |
-| TOMMASO MARRUCCI | | |
-| HADRIEN RAYMOND JULIEN GIRAL--GHATTAS | | |
-| IPPOLITO INCISA DELLA ROCCHETTA | | |
+| Pietro Nicolazzi | Command-line interface and argument validation (`cli.py`), TOML loading and validation (`config.py`), and conversion between euros and integer cents (`money.py`). Tests for configuration and command-line arguments. | Nicola's CSV validation, including date checks, duplicate detection and completeness of the sales history. |
+| Nicola Rizzuto | Product and sales CSV validation (`validation.py`), including product IDs, prices, quantities, dates, duplicates and gaps in sales history. Tests for malformed and inconsistent input. | Pietro's command-line argument handling, TOML validation and monetary conversion. |
+| Maia Trubiano | SQLite schema and constraints, historical-data imports and SQL summaries of historical sales (`database.py`). Tests for repeat imports, conflicting records, schema constraints and historical queries. | Hadrien's storage of simulation runs and SQL aggregation of their results. |
+| Tommaso Marrucci | Replenishment policy classes and inheritance (`policies.py`), daily simulation and financial calculations (`simulation.py`). Tests for policy thresholds, stock conservation, costs and replenishment timing. | Hadrien's seeded demand generation, storage allocation and capacity-boundary tests. |
+| Hadrien Raymond Julien Giral--Ghattas | Catalogue representation, seeded Poisson demand generation and storage-capacity allocation (`simulation.py`). Storage of simulation runs and SQL queries for simulation results (`database.py`). Tests for reproducibility and capacity limits. | Tommaso's replenishment policies, daily event order and financial calculations. |
+| Ippolito Incisa della Rocchetta | Workflow from validation and import to simulation and export (`workflow.py`), CSV exports and text reports (`reporting.py`). Integration tests for output generation, agreement between SQL totals and NumPy results, and repeated runs. | Maia's historical-data imports, database constraints and SQL summaries of historical sales. |
 
 Shared design decisions: storage extension; integer cents; one shared demand array per
 comparison; refuse conflicting re-imports rather than overwrite history; run ids that
 are replaced on re-run instead of appended.
+
+## Five-minute presentation plan
+
+| Time | Speaker | Topic |
+|---|---|---|
+| 0:00–0:45 | Pietro Nicolazzi | Introduce the inventory problem and the storage constraint extension. |
+| 0:45–1:30 | Nicola Rizzuto | Explain the application architecture, TOML configuration and CSV validation. |
+| 1:30–2:00 | Ippolito Incisa della Rocchetta | Explain how the workflow coordinates the outputs and why the simulation engine is independent of files and SQLite. |
+| 2:00–3:10 | Maia Trubiano | Demonstrate the first and repeated imports, run the simulation and show the saved results. |
+| 3:10–4:00 | Pietro Nicolazzi | Present the results on Tommaso's behalf. Compare the scenarios and explain the recommendation. |
+| 4:00–5:00 | Hadrien Raymond Julien Giral--Ghattas | Discuss the modelling assumptions, limitations and lessons learned. |

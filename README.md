@@ -38,7 +38,7 @@ flowchart LR
 │   ├── tests/                    # unit and workflow tests
 │   ├── inventory_student_sample_files/   # sample data, configs, expected results
 │   ├── DESIGN_NOTE.md
-│   └── Inventory_Profitability_Simulator.pptx   # 5-minute presentation
+│   └── Inventory_Profitability_Simulator Group 15.pdf   # 5-minute presentation
 └── team_materials/               # assignment, 10-minute presentation, rehearsal notes
 ```
 

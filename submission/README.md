@@ -9,7 +9,7 @@ compare two rules for sharing the free space between product orders.
 
 ## Presentation
 
-The [five-minute group presentation](Inventory_Profitability_Simulator.pptx) accompanies this submission.
+The [five-minute group presentation](Inventory_Profitability_Simulator%20Group%2015.pdf) accompanies this submission.
 
 ## Requirements
 
